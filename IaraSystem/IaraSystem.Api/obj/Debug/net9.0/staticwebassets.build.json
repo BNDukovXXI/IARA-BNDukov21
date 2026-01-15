@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "nnBKhXkNWL3ALy0UZgiAoow8ijCC75/oMJEFLyecH00=",
+  "Source": "IaraSystem.Api",
+  "BasePath": "_content/IaraSystem.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
