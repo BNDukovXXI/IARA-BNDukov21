@@ -1,0 +1,71 @@
+<div class="permits-container">
+    <h2>Управление на Разрешителни</h2>
+
+    <div class="controls">
+        <input type="text" placeholder="Търсене по номер или кораб..." [(ngModel)]="searchTerm"
+            (input)="filterPermits()" class="search-input">
+        <button (click)="toggleView()">
+            {{ showExpiring ? 'Покажи Всички' : 'Покажи Изтичащи (30 дни)' }}
+        </button>
+        <button class="add-btn" (click)="addPermit()">+ Ново Разрешително</button>
+    </div>
+
+    <div *ngIf="!showExpiring">
+        <h3>Всички Разрешителни</h3>
+        <table class="permits-table">
+            <thead>
+                <tr>
+                    <th>Номер</th>
+                    <th>Кораб</th>
+                    <th>Капитан</th>
+                    <th>Валидно От</th>
+                    <th>Валидно До</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let permit of filteredPermits">
+                    <td>{{ permit.permitNumber }}</td>
+                    <td>{{ permit.ship?.name }}</td>
+                    <td>{{ permit.captain?.firstName }} {{ permit.captain?.lastName }}</td>
+                    <td>{{ permit.validFrom | date }}</td>
+                    <td>{{ permit.validTo | date }}</td>
+                    <td>
+                        <span [class.suspended]="permit.isSuspended">
+                            {{ permit.isSuspended ? 'Отнето' : 'Активно' }}
+                        </span>
+                    </td>
+                    <td class="actions-cell">
+                        <button class="action-btn edit" title="Редактирай" (click)="editPermit(permit)">✏️</button>
+                        <button class="action-btn delete" title="Отнеми" (click)="deletePermit(permit)">🚫</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div *ngIf="showExpiring" class="expiring-section">
+        <h3>Изтичащи Разрешителни (Справка 1)</h3>
+        <table class="permits-table expiring">
+            <thead>
+                <tr>
+                    <th>Разрешително №</th>
+                    <th>Кораб</th>
+                    <th>Собственик</th>
+                    <th>Валидно До</th>
+                    <th>Оставащи Дни</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let p of expiringPermits">
+                    <td>{{ p.permitNumber }}</td>
+                    <td>{{ p.shipName }}</td>
+                    <td>{{ p.ownerName }}</td>
+                    <td>{{ p.validTo | date }}</td>
+                    <td class="days-left">{{ p.daysUntilExpiration }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

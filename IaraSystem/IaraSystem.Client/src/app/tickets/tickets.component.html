@@ -1,0 +1,64 @@
+<div class="tickets-container">
+    <h2>Билети за Риболов</h2>
+
+    <div class="purchase-section">
+        <h3>Закупуване на Билет</h3>
+        <div class="form-group">
+            <label>Тип:</label>
+            <select [(ngModel)]="newTicket.ticketType" (change)="onTypeChange()">
+                <option value="Standard">Стандартен</option>
+                <option value="Under14">Под 14 г.</option>
+                <option value="Elderly">Възрастни</option>
+                <option value="Disabled">Инвалиди</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Валидност (дни):</label>
+            <select [(ngModel)]="newTicket.validityDays" (change)="calculatePrice()">
+                <option [value]="1">1 Ден (5 лв.)</option>
+                <option [value]="7">7 Дни (15 лв.)</option>
+                <option [value]="30">1 Месец (25 лв.)</option>
+                <option [value]="180">6 Месеца (50 лв.)</option>
+                <option [value]="365">1 Година (60 лв.)</option>
+            </select>
+        </div>
+
+        <div class="price-display">
+            Цена: {{ calculatedPrice?.price || 0 }} лв.
+        </div>
+
+        <button (click)="purchaseTicket()">Купи Билет</button>
+    </div>
+
+    <h3>Активни Билети</h3>
+    <input type="text" placeholder="Търсене по име на рибар..." [(ngModel)]="searchTerm" (input)="filterTickets()"
+        class="search-input">
+    <table class="tickets-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Рибар</th>
+                <th>Тип</th>
+                <th>Цена</th>
+                <th>Валиден От</th>
+                <th>Валиден До</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let t of filteredTickets">
+                <td>{{ t.id }}</td>
+                <td>{{ t.person?.firstName }} {{ t.person?.lastName }}</td>
+                <td>{{ ticketTypeMap[t.ticketType] || t.ticketType }}</td>
+                <td>{{ t.price }} лв.</td>
+                <td>{{ t.validFrom | date }}</td>
+                <td>{{ t.validTo | date }}</td>
+                <td class="actions-cell">
+                    <button class="action-btn edit" title="Редактирай" (click)="editTicket(t)">✏️</button>
+                    <button class="action-btn delete" title="Анулирай" (click)="deleteTicket(t)">🚫</button>
+                    <button class="action-btn print" title="Принтирай" (click)="printTicket(t)">🖨️</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

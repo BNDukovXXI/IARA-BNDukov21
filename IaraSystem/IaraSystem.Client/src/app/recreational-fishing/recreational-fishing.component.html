@@ -1,0 +1,52 @@
+<div class="rec-container">
+    <h2>Любителски Риболов</h2>
+
+    <div class="register-form">
+        <h3>Регистрирай Улов</h3>
+        <div class="form-row">
+            <label>Номер Билет:</label>
+            <input type="number" [(ngModel)]="newCatch.ticketId">
+        </div>
+        <div class="form-row">
+            <label>Дата:</label>
+            <input type="date" [(ngModel)]="newCatch.date">
+        </div>
+        <div class="form-row">
+            <label>Вид Риба:</label>
+            <input type="text" [(ngModel)]="newCatch.fishType" placeholder="напр. Шаран">
+        </div>
+        <div class="form-row">
+            <label>Количество (кг):</label>
+            <input type="number" [(ngModel)]="newCatch.quantityKg">
+        </div>
+        <div class="form-row">
+            <label>Място на Улов:</label>
+            <input type="text" [(ngModel)]="newCatch.location" placeholder="напр. Язовир Искър">
+        </div>
+        <button (click)="registerCatch()">Запиши</button>
+    </div>
+
+    <h3>История на Улова</h3>
+    <table class="catch-table">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Билет #</th>
+                <th>Рибар</th>
+                <th>Вид Риба</th>
+                <th>Количество</th>
+                <th>Място на Улов</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let c of catches">
+                <td>{{ c.date | date }}</td>
+                <td>{{ c.ticketId }}</td>
+                <td>{{ c.ticket?.person?.firstName }} {{ c.ticket?.person?.lastName }}</td>
+                <td>{{ c.fishType }}</td>
+                <td>{{ c.quantityKg }} кг</td>
+                <td>{{ c.location || '-' }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

@@ -40,13 +40,61 @@ namespace IaraSystem.Api.Migrations
                     b.ToTable("CatchEntries");
                 });
 
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.FishTransportRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ArrivalTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DepartureTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DriverName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FromLocation")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("QuantityKg")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("ToLocation")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UnloadingRecordId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("VehicleNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnloadingRecordId");
+
+                    b.ToTable("FishTransportRecords");
+                });
+
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.FishingTrip", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<int>("CaptainId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FishingGear")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ShipId")
@@ -55,7 +103,13 @@ namespace IaraSystem.Api.Migrations
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CaptainId");
 
                     b.HasIndex("ShipId");
 
@@ -68,10 +122,17 @@ namespace IaraSystem.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ActNumber")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal?>("FineAmount")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("InspectionDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InspectionType")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("InspectorName")
@@ -88,12 +149,17 @@ namespace IaraSystem.Api.Migrations
                     b.Property<int?>("ShipId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("TicketId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ViolationDescription")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ShipId");
+
+                    b.HasIndex("TicketId");
 
                     b.ToTable("Inspections");
                 });
@@ -111,6 +177,10 @@ namespace IaraSystem.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FishingGearDetails")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("IsSuspended")
                         .HasColumnType("INTEGER");
 
@@ -120,6 +190,12 @@ namespace IaraSystem.Api.Migrations
 
                     b.Property<int>("ShipId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("SuspensionDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SuspensionReason")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("ValidFrom")
                         .HasColumnType("TEXT");
@@ -175,6 +251,9 @@ namespace IaraSystem.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Location")
+                        .HasColumnType("TEXT");
+
                     b.Property<double>("QuantityKg")
                         .HasColumnType("REAL");
 
@@ -198,6 +277,13 @@ namespace IaraSystem.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CallSign")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("CaptainId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("Draft")
                         .HasColumnType("REAL");
 
@@ -212,6 +298,10 @@ namespace IaraSystem.Api.Migrations
                         .HasColumnType("REAL");
 
                     b.Property<string>("FuelType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("InternationalNumber")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -233,9 +323,48 @@ namespace IaraSystem.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CaptainId");
+
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Ships");
+                });
+
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.StoreInspection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DocumentationNotes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FishType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("HasProperDocumentation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("InspectionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("QuantityKg")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("StoreAddress")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StoreName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InspectionId");
+
+                    b.ToTable("StoreInspections");
                 });
 
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.Ticket", b =>
@@ -244,10 +373,24 @@ namespace IaraSystem.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AgeCategory")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("PersonId")
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("Price")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PurchaseDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PurchaseMethod")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TELKNumber")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("TicketType")
@@ -267,6 +410,39 @@ namespace IaraSystem.Api.Migrations
                     b.ToTable("Tickets");
                 });
 
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.UnloadingRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BuyerName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FishType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("FishingTripId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("QuantityKg")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("UnloadingDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FishingTripId");
+
+                    b.ToTable("UnloadingRecords");
+                });
+
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.CatchEntry", b =>
                 {
                     b.HasOne("IaraSystem.Api.Data.Entities.FishingTrip", "FishingTrip")
@@ -278,13 +454,32 @@ namespace IaraSystem.Api.Migrations
                     b.Navigation("FishingTrip");
                 });
 
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.FishTransportRecord", b =>
+                {
+                    b.HasOne("IaraSystem.Api.Data.Entities.UnloadingRecord", "UnloadingRecord")
+                        .WithMany("TransportRecords")
+                        .HasForeignKey("UnloadingRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UnloadingRecord");
+                });
+
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.FishingTrip", b =>
                 {
+                    b.HasOne("IaraSystem.Api.Data.Entities.Person", "Captain")
+                        .WithMany()
+                        .HasForeignKey("CaptainId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("IaraSystem.Api.Data.Entities.Ship", "Ship")
                         .WithMany("FishingTrips")
                         .HasForeignKey("ShipId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Captain");
 
                     b.Navigation("Ship");
                 });
@@ -295,7 +490,14 @@ namespace IaraSystem.Api.Migrations
                         .WithMany("Inspections")
                         .HasForeignKey("ShipId");
 
+                    b.HasOne("IaraSystem.Api.Data.Entities.Ticket", "Ticket")
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Ship");
+
+                    b.Navigation("Ticket");
                 });
 
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.Permit", b =>
@@ -303,7 +505,7 @@ namespace IaraSystem.Api.Migrations
                     b.HasOne("IaraSystem.Api.Data.Entities.Person", "Captain")
                         .WithMany()
                         .HasForeignKey("CaptainId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("IaraSystem.Api.Data.Entities.Ship", "Ship")
@@ -330,13 +532,31 @@ namespace IaraSystem.Api.Migrations
 
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.Ship", b =>
                 {
+                    b.HasOne("IaraSystem.Api.Data.Entities.Person", "Captain")
+                        .WithMany()
+                        .HasForeignKey("CaptainId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("IaraSystem.Api.Data.Entities.Person", "Owner")
                         .WithMany("OwnedShips")
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("Captain");
+
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.StoreInspection", b =>
+                {
+                    b.HasOne("IaraSystem.Api.Data.Entities.Inspection", "Inspection")
+                        .WithMany()
+                        .HasForeignKey("InspectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Inspection");
                 });
 
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.Ticket", b =>
@@ -350,9 +570,22 @@ namespace IaraSystem.Api.Migrations
                     b.Navigation("Person");
                 });
 
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.UnloadingRecord", b =>
+                {
+                    b.HasOne("IaraSystem.Api.Data.Entities.FishingTrip", "FishingTrip")
+                        .WithMany("UnloadingRecords")
+                        .HasForeignKey("FishingTripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FishingTrip");
+                });
+
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.FishingTrip", b =>
                 {
                     b.Navigation("Catches");
+
+                    b.Navigation("UnloadingRecords");
                 });
 
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.Person", b =>
@@ -374,6 +607,11 @@ namespace IaraSystem.Api.Migrations
             modelBuilder.Entity("IaraSystem.Api.Data.Entities.Ticket", b =>
                 {
                     b.Navigation("RecCatches");
+                });
+
+            modelBuilder.Entity("IaraSystem.Api.Data.Entities.UnloadingRecord", b =>
+                {
+                    b.Navigation("TransportRecords");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,5 +1,8 @@
 using IaraSystem.Api.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace IaraSystem.Api.Data
 {
@@ -9,148 +12,247 @@ namespace IaraSystem.Api.Data
         {
             context.Database.EnsureCreated();
 
-            // Check if we need to re-seed (simple logic: if only small amount of ships, seed more)
-            if (context.Ships.Count() > 5)
+            // Prevent re-seeding if data exists
+            if (context.Ships.Any())
             {
-                return;   // DB has been seeded sufficiently
+                return;
             }
-            
-            // Clear existing data to ensure clean state for this request if partial
-            // Note: In production use migrations, here for demo we might just add if missing. 
-            // But let's assume we want to append or just ensure specific complex scenarios exist.
-            
-            // Let's create a robust set
-            if (!context.People.Any())
+
+            var random = new Random();
+
+            // 1. People (Owners, Captains, Fishermen)
+            var people = new List<Person>();
+            var firstNames = new[] { "Георги", "Иван", "Димитър", "Никола", "Петър", "Христо", "Стоян", "Тодор", "Михаил", "Ангел", "Борис", "Кирил" };
+            var lastNames = new[] { "Иванов", "Петров", "Димитров", "Николов", "Стоянов", "Христов", "Тодоров", "Ангелов", "Борисов", "Георгиев" };
+            var cities = new[] { "Варна", "Бургас", "Созопол", "Несебър", "Балчик", "Каварна", "Поморие", "София", "Пловдив" };
+
+            // Generate 50 people
+            for (int i = 0; i < 50; i++)
             {
-                var owners = new Person[]
+                people.Add(new Person
                 {
-                    new Person { FirstName = "Ivan", LastName = "Petrov", EGN = "8001010000", Address = "Varna, Port 1" },
-                    new Person { FirstName = "Georgi", LastName = "Dimitrov", EGN = "7505051111", Address = "Burgas, Port 2" },
-                    new Person { FirstName = "Stoyan", LastName = "Kolev", EGN = "8808082222", Address = "Sozopol" },
-                    new Person { FirstName = "Dimitar", LastName = "Berbatov", EGN = "8101309999", Address = "Sofia" }
-                };
-                context.People.AddRange(owners);
-                context.SaveChanges();
+                    FirstName = firstNames[random.Next(firstNames.Length)],
+                    LastName = lastNames[random.Next(lastNames.Length)],
+                    EGN = $"{random.Next(50, 99)}{random.Next(1, 13):D2}{random.Next(1, 29):D2}{random.Next(1000, 9999)}",
+                    Address = $"{cities[random.Next(cities.Length)]}, ул. {random.Next(1, 100)}"
+                });
+            }
+            context.People.AddRange(people);
+            context.SaveChanges();
 
-                var captains = new Person[]
+            // Separate into roles
+            var owners = people.Take(10).ToList();
+            var captains = people.Skip(10).Take(10).ToList();
+            var fishermen = people.Skip(20).ToList();
+
+            // 2. Ships
+            var ships = new List<Ship>();
+            var shipNames = new[] { "Черно Море", "Нептун", "Посейдон", "Варна Стар", "Бургас Пърл", "Делфин", "Акула", "Русалка", "Тритон", "Одисей", "Морски Вълк", "Моряк" };
+            
+            for (int i = 0; i < 15; i++)
+            {
+                // Ensure CaptainId is set
+                var captainId = captains[random.Next(captains.Count)].Id;
+
+                ships.Add(new Ship
                 {
-                    new Person { FirstName = "Nikola", LastName = "Vaptsarov", EGN = "9002022222", Address = "Varna" },
-                    new Person { FirstName = "Hristo", LastName = "Botev", EGN = "8901063333", Address = "Kalofer" }
-                };
-                context.People.AddRange(captains);
-                context.SaveChanges();
+                    Name = $"{shipNames[random.Next(shipNames.Length)]} {random.Next(1, 100)}",
+                    InternationalNumber = $"IMO{random.Next(1000000, 9999999)}",
+                    CallSign = $"LZ{((char)random.Next('A', 'Z'))}{((char)random.Next('A', 'Z'))}{random.Next(10, 99)}",
+                    CFR = $"BGR{random.Next(1000, 9999)}",
+                    ExternalMark = $"{(random.Next(0, 2) == 0 ? "VN" : "BS")}{random.Next(100, 999)}",
+                    Length = random.NextDouble() * 20 + 5, // 5-25m
+                    Width = random.NextDouble() * 6 + 2, // 2-8m
+                    Tonnage = random.Next(5, 100),
+                    Draft = random.NextDouble() * 3 + 0.5,
+                    EnginePower = random.Next(50, 800),
+                    FuelType = random.NextDouble() > 0.2 ? "Diesel" : "Petrol",
+                    FuelConsumption = random.Next(5, 50),
+                    OwnerId = owners[random.Next(owners.Count)].Id,
+                    CaptainId = captainId
+                });
+            }
+            context.Ships.AddRange(ships);
+            context.SaveChanges();
 
-                var ships = new Ship[]
+            // 3. Permits
+            var permits = new List<Permit>();
+            var gears = new[] { "Трал", "Парагада", "Гъргър", "Хрилни мрежи", "Капани" };
+
+            foreach (var ship in ships)
+            {
+                // Active permit
+                permits.Add(new Permit
                 {
-                    // Ship 1: Active, efficient
-                    new Ship { 
-                        Name = "Varna Star", CFR = "BGR001", ExternalMark = "VN123", 
-                        Length = 12.5, Width = 4.0, Tonnage = 15, Draft = 1.2, 
-                        EnginePower = 200, FuelType = "Diesel", FuelConsumption = 10, OwnerId = owners[0].Id
-                    },
-                    // Ship 2: Expiring Permit soon
-                    new Ship { 
-                        Name = "Burgas Pearl", CFR = "BGR002", ExternalMark = "BS456", 
-                        Length = 9.0, Width = 3.5, Tonnage = 8, Draft = 1.0, 
-                        EnginePower = 150, FuelType = "Diesel", FuelConsumption = 8, OwnerId = owners[1].Id 
-                    },
-                    // Ship 3: Large vessel, high consumption
-                    new Ship { 
-                        Name = "Black Sea Titan", CFR = "BGR003", ExternalMark = "BS999", 
-                        Length = 25.0, Width = 6.0, Tonnage = 50, Draft = 2.5, 
-                        EnginePower = 500, FuelType = "Diesel", FuelConsumption = 40, OwnerId = owners[2].Id 
-                    },
-                    // Ship 4: Small boat, petrol
-                    new Ship { 
-                        Name = "Seahorse", CFR = "BGR004", ExternalMark = "SZ007", 
-                        Length = 6.5, Width = 2.2, Tonnage = 2, Draft = 0.5, 
-                        EnginePower = 60, FuelType = "Petrol", FuelConsumption = 5, OwnerId = owners[0].Id 
-                    }
-                };
-                context.Ships.AddRange(ships);
-                context.SaveChanges();
+                    PermitNumber = $"P{random.Next(10000, 99999)}",
+                    ValidFrom = DateTime.Now.AddMonths(-random.Next(1, 12)),
+                    ValidTo = DateTime.Now.AddMonths(random.Next(1, 12)),
+                    IsSuspended = false,
+                    ShipId = ship.Id,
+                    CaptainId = (int)ship.CaptainId!, // Cast nullable int? to int
+                    FishingGear = gears[random.Next(gears.Length)],
+                    FishingGearDetails = "{}"
+                });
 
-                var permits = new Permit[]
+                // Some expired or expiring permits
+                if (random.NextDouble() > 0.7)
                 {
-                    // Active permit for Varna Star
-                    new Permit { PermitNumber = "P001", ValidFrom = DateTime.Now.AddMonths(-5), ValidTo = DateTime.Now.AddMonths(5), IsSuspended = false, ShipId = ships[0].Id, CaptainId = captains[0].Id, FishingGear = "Trawl Nets" },
-                    // Expiring permit for Burgas Pearl (expires in 10 days)
-                    new Permit { PermitNumber = "P002", ValidFrom = DateTime.Now.AddMonths(-11), ValidTo = DateTime.Now.AddDays(10), IsSuspended = false, ShipId = ships[1].Id, CaptainId = owners[1].Id, FishingGear = "Longline" },
-                    // Valid permit for Titan
-                    new Permit { PermitNumber = "P003", ValidFrom = DateTime.Now.AddMonths(-2), ValidTo = DateTime.Now.AddYears(1), IsSuspended = false, ShipId = ships[2].Id, CaptainId = captains[1].Id, FishingGear = "Purse Seine" },
-                };
-                context.Permits.AddRange(permits);
-                context.SaveChanges();
+                    permits.Add(new Permit
+                    {
+                        PermitNumber = $"P{random.Next(10000, 99999)}",
+                        ValidFrom = DateTime.Now.AddMonths(-24),
+                        ValidTo = DateTime.Now.AddDays(random.Next(-5, 10)), // Expired or expiring soon
+                        IsSuspended = false,
+                        ShipId = ship.Id,
+                        CaptainId = (int)ship.CaptainId!,
+                        FishingGear = gears[random.Next(gears.Length)],
+                        FishingGearDetails = "{}"
+                    });
+                }
+            }
+            context.Permits.AddRange(permits);
+            context.SaveChanges();
 
-                // Trips
-                var trips = new List<FishingTrip>();
-                // Varna Star trips (Efficient)
-                trips.Add(new FishingTrip { ShipId = ships[0].Id, StartDate = DateTime.Now.AddDays(-20), EndDate = DateTime.Now.AddDays(-20).AddHours(10) }); // 10h
-                trips.Add(new FishingTrip { ShipId = ships[0].Id, StartDate = DateTime.Now.AddDays(-15), EndDate = DateTime.Now.AddDays(-15).AddHours(12) }); // 12h
+            // 4. Fishing Trips & Catches
+            var trips = new List<FishingTrip>();
+            var fishTypes = new[] { "Скумрия", "Калкан", "Цаца", "Паламуд", "Лефер", "Попчета", "Акула" };
+
+            foreach (var ship in ships)
+            {
+                // 5-10 trips per ship
+                int tripsCount = random.Next(5, 11);
+                var shipPermit = permits.First(p => p.ShipId == ship.Id);
+
+                for (int i = 0; i < tripsCount; i++)
+                {
+                    var startDate = DateTime.Now.AddDays(-random.Next(1, 365));
+                    var durationHours = random.Next(4, 48);
+                    
+                    bool isActive = random.NextDouble() > 0.9; // 10% chance to be active
+                    if (isActive) startDate = DateTime.Now.AddHours(-random.Next(1, 10)); // Started recently
+
+                    var trip = new FishingTrip
+                    {
+                        ShipId = ship.Id,
+                        CaptainId = (int)ship.CaptainId!,
+                        StartDate = startDate,
+                        EndDate = isActive ? null : startDate.AddHours(durationHours),
+                        FishingGear = shipPermit.FishingGear,
+                        Status = isActive ? "Active" : "Completed"
+                    };
+                    trips.Add(trip);
+                }
+            }
+            context.FishingTrips.AddRange(trips);
+            context.SaveChanges();
+
+            var catches = new List<CatchEntry>();
+            foreach (var trip in trips)
+            {
+                // 1-3 catches per trip (even active ones can have catches logged)
+                int catchCount = random.Next(1, 4);
+                for (int i = 0; i < catchCount; i++)
+                {
+                    catches.Add(new CatchEntry
+                    {
+                        FishingTripId = trip.Id,
+                        FishType = fishTypes[random.Next(fishTypes.Length)],
+                        QuantityKg = random.Next(10, 500)
+                    });
+                }
+            }
+            context.CatchEntries.AddRange(catches);
+            context.SaveChanges();
+
+            // 5. Tickets (Recreational)
+            var tickets = new List<Ticket>();
+            var ticketTypes = new[] { "Standard", "Under14", "Elderly", "Disabled" };
+
+            foreach (var person in fishermen)
+            {
+                string type = ticketTypes[random.Next(ticketTypes.Length)];
+                decimal price = type switch { "Standard" => 25m, "Under14" => 0m, "Elderly" => 15m, "Disabled" => 0m, _ => 25m };
                 
-                // Burgas Pearl trips
-                trips.Add(new FishingTrip { ShipId = ships[1].Id, StartDate = DateTime.Now.AddDays(-5), EndDate = DateTime.Now.AddDays(-5).AddHours(5) }); // 5h
-
-                // Titan trips (High catch but high fuel)
-                trips.Add(new FishingTrip { ShipId = ships[2].Id, StartDate = DateTime.Now.AddDays(-10), EndDate = DateTime.Now.AddDays(-8) }); // 48h trip
-
-                context.FishingTrips.AddRange(trips);
-                context.SaveChanges();
-
-                var catches = new List<CatchEntry>();
-                catches.Add(new CatchEntry { FishingTripId = trips[0].Id, FishType = "Mackerel", QuantityKg = 200 });
-                catches.Add(new CatchEntry { FishingTripId = trips[1].Id, FishType = "Turbot", QuantityKg = 50 });
-                catches.Add(new CatchEntry { FishingTripId = trips[2].Id, FishType = "Sprat", QuantityKg = 100 });
-                catches.Add(new CatchEntry { FishingTripId = trips[3].Id, FishType = "Bonito", QuantityKg = 2000 }); // Huge catch for Titan
-
-                context.CatchEntries.AddRange(catches);
-                context.SaveChanges();
-
-                // Recreational
-                var recFishermen = new Person[] {
-                    new Person { FirstName = "Petar", LastName = "Ribarya", EGN = "6006063333" },
-                    new Person { FirstName = "Maria", LastName = "Ivanova", EGN = "8505054444" },
-                    new Person { FirstName = "Todor", LastName = "Kolev", EGN = "7007075555" },
-                    new Person { FirstName = "Kozil", LastName = "Petrov", EGN = "9009096666" },
-                    new Person { FirstName = "Itso", LastName = "Rayata", EGN = "8808087777" }
-                };
-                context.People.AddRange(recFishermen);
-                context.SaveChanges();
-
-                var tickets = new Ticket[] {
-                    new Ticket { PersonId = recFishermen[0].Id, TicketType = "Standard", Price = 25, ValidFrom = DateTime.Now.AddMonths(-1), ValidTo = DateTime.Now.AddMonths(11) },
-                    new Ticket { PersonId = recFishermen[1].Id, TicketType = "Under14", Price = 0, ValidFrom = DateTime.Now.AddMonths(-2), ValidTo = DateTime.Now.AddMonths(10) },
-                    new Ticket { PersonId = recFishermen[2].Id, TicketType = "Elderly", Price = 15, ValidFrom = DateTime.Now.AddMonths(-3), ValidTo = DateTime.Now.AddMonths(9) },
-                    new Ticket { PersonId = recFishermen[3].Id, TicketType = "Standard", Price = 25, ValidFrom = DateTime.Now.AddMonths(-1), ValidTo = DateTime.Now.AddMonths(11) },
-                    new Ticket { PersonId = recFishermen[4].Id, TicketType = "Standard", Price = 25, ValidFrom = DateTime.Now.AddMonths(-5), ValidTo = DateTime.Now.AddMonths(7) }
-                };
-                context.Tickets.AddRange(tickets);
-                context.SaveChanges();
-
-                var recCatches = new List<RecCatch>();
-                // Petar is good
-                recCatches.Add(new RecCatch { TicketId = tickets[0].Id, Date = DateTime.Now.AddDays(-10), FishType = "Carp", QuantityKg = 15 });
-                recCatches.Add(new RecCatch { TicketId = tickets[0].Id, Date = DateTime.Now.AddDays(-5), FishType = "Trout", QuantityKg = 8 });
-                // Maria caught a little
-                recCatches.Add(new RecCatch { TicketId = tickets[1].Id, Date = DateTime.Now.AddDays(-2), FishType = "Perch", QuantityKg = 2 });
-                // Todor is champion
-                recCatches.Add(new RecCatch { TicketId = tickets[2].Id, Date = DateTime.Now.AddDays(-20), FishType = "Catfish", QuantityKg = 35 });
-                // Kozil catches
-                recCatches.Add(new RecCatch { TicketId = tickets[3].Id, Date = DateTime.Now.AddDays(-3), FishType = "Pike", QuantityKg = 12 });
-                // Itso Rayata - Big catch
-                recCatches.Add(new RecCatch { TicketId = tickets[4].Id, Date = DateTime.Now.AddDays(-15), FishType = "Carp", QuantityKg = 40 });
-
-                context.RecCatches.AddRange(recCatches);
-                context.SaveChanges();
-
-                // Inspections
-                var inspections = new Inspection[] {
-                    new Inspection { ShipId = ships[0].Id, InspectionDate = DateTime.Now.AddMonths(-1), InspectorName = "Insp. Gadget", Location = "Varna Port", IsViolating = false },
-                    new Inspection { ShipId = ships[1].Id, InspectionDate = DateTime.Now.AddDays(-2), InspectorName = "Insp. Clouseau", Location = "Burgas Bay", IsViolating = true, ViolationDescription = "Expired fire extinguisher", FineAmount = 500 }
-                };
-                context.Inspections.AddRange(inspections);
-                context.SaveChanges();
+                tickets.Add(new Ticket
+                {
+                    PersonId = person.Id,
+                    TicketType = type,
+                    AgeCategory = type == "Standard" ? "Adult" : type,
+                    Price = price,
+                    PurchaseDate = DateTime.Now.AddMonths(-random.Next(1, 6)),
+                    PurchaseMethod = random.NextDouble() > 0.5 ? "Online" : "Office",
+                    ValidFrom = DateTime.Now.AddMonths(-random.Next(1, 6)),
+                    ValidTo = DateTime.Now.AddMonths(random.Next(1, 6)),
+                    TELKNumber = type == "Disabled" ? $"ТЕЛК-{random.Next(1000,9999)}" : null
+                });
             }
+            context.Tickets.AddRange(tickets);
+            context.SaveChanges();
+
+            // 6. Recreational Catches
+            var recCatches = new List<RecCatch>();
+            var recFish = new[] { "Шаран", "Пъстърва", "Костур", "Сом", "Щука", "Лин" };
+
+            foreach (var ticket in tickets)
+            {
+                // 0-5 catches per ticket
+                int count = random.Next(0, 6);
+                for (int i = 0; i < count; i++)
+                {
+                    recCatches.Add(new RecCatch
+                    {
+                        TicketId = ticket.Id,
+                        Date = DateTime.Now.AddDays(-random.Next(1, 30)),
+                        FishType = recFish[random.Next(recFish.Length)],
+                        QuantityKg = random.NextDouble() * 10 + 0.5 // 0.5 - 10kg
+                    });
+                }
+            }
+            context.RecCatches.AddRange(recCatches);
+            context.SaveChanges();
+
+            // 7. Inspections
+            var inspections = new List<Inspection>();
+            var inspectorNames = new[] { "Инсп. Петров", "Инсп. Георгиев", "Инсп. Николов", "Инсп. Димитров", "Инсп. Стоянов" };
+
+            // Ship inspections
+            foreach (var ship in ships.Take(10))
+            {
+                bool violation = random.NextDouble() > 0.8; // 20% chance
+                inspections.Add(new Inspection
+                {
+                    ShipId = ship.Id,
+                    InspectionDate = DateTime.Now.AddDays(-random.Next(1, 60)),
+                    InspectorName = inspectorNames[random.Next(inspectorNames.Length)],
+                    InspectionType = "Ship",
+                    Location = cities[random.Next(cities.Length)],
+                    IsViolating = violation,
+                    ViolationDescription = violation ? "Липсваща документация" : null,
+                    ActNumber = violation ? $"АКТ-{random.Next(1000, 9999)}" : null,
+                    FineAmount = violation ? random.Next(100, 2000) : null
+                });
+            }
+
+            // Recreational inspections
+            foreach (var ticket in tickets.Take(10))
+            {
+                bool violation = random.NextDouble() > 0.9;
+                inspections.Add(new Inspection
+                {
+                    TicketId = ticket.Id,
+                    InspectionDate = DateTime.Now.AddDays(-random.Next(1, 30)),
+                    InspectorName = inspectorNames[random.Next(inspectorNames.Length)],
+                    InspectionType = "Recreational",
+                    Location = "Река/Езеро",
+                    IsViolating = violation,
+                    ViolationDescription = violation ? "Улов на забранена риба" : null,
+                    ActNumber = violation ? $"АКТ-{random.Next(5000, 9999)}" : null,
+                    FineAmount = violation ? random.Next(50, 500) : null
+                });
+            }
+
+            context.Inspections.AddRange(inspections);
+            context.SaveChanges();
         }
     }
 }

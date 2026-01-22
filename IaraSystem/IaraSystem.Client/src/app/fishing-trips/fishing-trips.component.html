@@ -1,0 +1,61 @@
+<div class="trips-container">
+    <h2>Електронен Риболовен Дневник</h2>
+
+    <div class="main-layout">
+        <div class="trip-list">
+            <div class="list-header">
+                <h3>Активни и Приключили Излети</h3>
+                <button class="add-btn small" (click)="addTrip()">+ Нов Излет</button>
+            </div>
+            <div *ngFor="let trip of trips" class="trip-card" [class.selected]="selectedTrip?.id === trip.id"
+                (click)="selectTrip(trip)">
+                <div class="trip-header">
+                    <strong>{{ trip.ship?.name }}</strong>
+                    <span class="status" [class.active]="trip.status !== 'Completed'">{{ trip.status === 'Active' ?
+                        'Активен' : 'Приключил' }}</span>
+                </div>
+                <div class="trip-dates">
+                    {{ trip.startDate | date:'short' }} -
+                    {{ trip.endDate ? (trip.endDate | date:'short') : 'В процес' }}
+                </div>
+                <div class="trip-catch-summary">
+                    Улов: {{ trip.catches?.length || 0 }} записа
+                </div>
+                <button *ngIf="trip.status !== 'Completed'"
+                    (click)="completeTrip(trip); $event.stopPropagation()">Приключи</button>
+            </div>
+        </div>
+
+        <div class="trip-details" *ngIf="selectedTrip">
+            <h3>Детайли за Излет #{{ selectedTrip.id }}</h3>
+
+            <div class="catch-section">
+                <h4>Регистриран Улов</h4>
+                <table class="catch-table">
+                    <thead>
+                        <tr>
+                            <th>Вид Риба</th>
+                            <th>Количество (кг)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let c of selectedTrip.catches">
+                            <td>{{ c.fishType }}</td>
+                            <td>{{ c.quantityKg }}</td>
+                        </tr>
+                        <tr *ngIf="!selectedTrip.catches?.length">
+                            <td colspan="2">Няма регистриран улов</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="add-catch-form" *ngIf="selectedTrip.status !== 'Completed'">
+                    <h4>Добави Улов</h4>
+                    <input type="text" placeholder="Вид риба (напр. Скумрия)" [(ngModel)]="newCatch.fishType">
+                    <input type="number" placeholder="Кг" [(ngModel)]="newCatch.quantityKg">
+                    <button (click)="addCatch()">Добави</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

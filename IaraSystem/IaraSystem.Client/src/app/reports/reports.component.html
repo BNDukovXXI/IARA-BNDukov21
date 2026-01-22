@@ -1,0 +1,118 @@
+<div class="reports-container">
+    <h2>Справки и Анализи</h2>
+
+    <div class="tabs">
+        <button (click)="activeTab = 'expiring'" [class.active]="activeTab === 'expiring'">Изтичащи (Спр. 1)</button>
+        <button (click)="activeTab = 'fishermen'" [class.active]="activeTab === 'fishermen'">Топ Рибари (Спр.
+            2)</button>
+        <button (click)="activeTab = 'stats'" [class.active]="activeTab === 'stats'">Корабна Статистика (Спр.
+            3)</button>
+        <button (click)="activeTab = 'carbon'" [class.active]="activeTab === 'carbon'">Екология (Спр. 4)</button>
+    </div>
+
+    <!-- Expiring Permits Tab -->
+    <div *ngIf="activeTab === 'expiring'" class="report-content">
+        <h3>Справка 1: Разрешителни, изтичащи в следващите 30 дни</h3>
+        <table class="report-table expiring-table">
+            <thead>
+                <tr>
+                    <th>Разрешително №</th>
+                    <th>Кораб</th>
+                    <th>Собственик</th>
+                    <th>Валидно До</th>
+                    <th>Оставащи Дни</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let p of expiringPermits">
+                    <td>{{ p.permitNumber }}</td>
+                    <td>{{ p.shipName }}</td>
+                    <td>{{ p.ownerName }}</td>
+                    <td>{{ p.validTo | date }}</td>
+                    <td class="urgent">{{ p.daysUntilExpiration }}</td>
+                </tr>
+                <tr *ngIf="!expiringPermits.length">
+                    <td colspan="5">Няма изтичащи разрешителни за избрания период.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Top Fishermen Tab -->
+    <div *ngIf="activeTab === 'fishermen'" class="report-content">
+        <h3>Справка 2: Топ Рибари Любители (за последната година)</h3>
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Място</th>
+                    <th>Име</th>
+                    <th>Номер Билет</th>
+                    <th>Общ Улов</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let f of topFishermen; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ f.name }}</td>
+                    <td>{{ f.ticketId }}</td>
+                    <td><strong>{{ f.totalCatchKg }} кг</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Ship Stats Tab -->
+    <div *ngIf="activeTab === 'stats'" class="report-content">
+        <h3>Справка 3: Статистика за Риболовни Кораби</h3>
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Кораб</th>
+                    <th>Брой Излети</th>
+                    <th>Ср. Продължителност</th>
+                    <th>Общ Улов</th>
+                    <th>Макс. Улов/Излет</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let s of shipStats">
+                    <td>{{s.shipName}}</td>
+                    <td>{{s.tripCount}}</td>
+                    <td>{{s.avgDurationHours | number:'1.1-1'}} ч.</td>
+                    <td>{{s.totalCatchKg}} кг</td>
+                    <td>{{s.maxCatchKg}} кг</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Carbon Footprint Tab -->
+    <div *ngIf="activeTab === 'carbon'" class="report-content">
+        <h3>Справка 4: Въглероден Отпечатък</h3>
+        <p class="description">Показва изразходеното гориво за 1 кг уловена риба.</p>
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Кораб</th>
+                    <th>Литър Гориво / Кг Риба</th>
+                    <th>Ефективност</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let c of carbonStats">
+                    <td>{{c.shipName}}</td>
+                    <td>{{c.carbonFootprintPerKg | number:'1.2-2'}} L/kg</td>
+                    <td>
+                        <span class="efficiency-badge" [ngClass]="{
+                  'good': c.carbonFootprintPerKg < 1,
+                  'medium': c.carbonFootprintPerKg >= 1 && c.carbonFootprintPerKg < 3,
+                  'bad': c.carbonFootprintPerKg >= 3
+              }">
+                            {{ c.carbonFootprintPerKg < 1 ? 'Висока' : (c.carbonFootprintPerKg < 3 ? 'Средна' : 'Ниска'
+                                ) }} </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

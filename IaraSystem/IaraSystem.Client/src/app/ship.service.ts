@@ -17,4 +17,8 @@ export class ShipService {
   getExpiringShips(days: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/expiring?days=${days}`);
   }
+
+  deleteShip(id: number): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${id}`);
+  }
 }

@@ -1,0 +1,60 @@
+<div class="dashboard-container">
+    <div class="header-section">
+        <h1>Информационна Система ИАРА</h1>
+        <p class="subtitle">Система за контрол и управление на рибарството и аквакултурите</p>
+    </div>
+
+    <!-- Alerts Section -->
+    <div class="alert-banner" *ngIf="expiringCount > 0">
+        <strong>Внимание:</strong> Имате {{ expiringCount }} разрешителни, изтичащи в следващите 30 дни!
+        <a routerLink="/permits">Виж детайли</a>
+    </div>
+
+    <div class="cards-grid">
+        <!-- Commercial Fishing -->
+        <div class="card" routerLink="/ships">
+
+            <h2>Кораби</h2>
+            <p>Регистър на риболовните кораби</p>
+        </div>
+
+        <div class="card" routerLink="/permits">
+
+            <h2>Разрешителни</h2>
+            <p>Управление на лицензи за стопански риболов</p>
+        </div>
+
+        <div class="card" routerLink="/fishing-trips">
+
+            <h2>Електронен Дневник</h2>
+            <p>Риболовни излети и улов</p>
+        </div>
+
+        <!-- Recreational Fishing -->
+        <div class="card" routerLink="/tickets">
+
+            <h2>Билети</h2>
+            <p>Издаване на билети за любители</p>
+        </div>
+
+        <div class="card" routerLink="/recreational-fishing">
+
+            <h2>Любителски Улов</h2>
+            <p>Регистрация на улов на любители</p>
+        </div>
+
+        <!-- Control -->
+        <div class="card" routerLink="/inspections">
+
+            <h2>Инспекции</h2>
+            <p>Проверки и нарушения</p>
+        </div>
+
+        <!-- Reports -->
+        <div class="card" routerLink="/reports">
+
+            <h2>Справки</h2>
+            <p>Статистики и анализи</p>
+        </div>
+    </div>
+</div>

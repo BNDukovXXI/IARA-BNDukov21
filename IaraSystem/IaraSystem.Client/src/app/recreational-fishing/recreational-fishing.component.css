@@ -1,0 +1,45 @@
+.rec-container {
+    padding: 20px;
+}
+
+.register-form {
+    background: #e8f5e9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #c8e6c9;
+}
+
+.form-row {
+    margin-bottom: 10px;
+}
+
+.form-row label {
+    display: inline-block;
+    width: 120px;
+}
+
+.catch-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.catch-table th,
+.catch-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+button {
+    background: #4caf50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+button:hover {
+    background: #388e3c;
+}

@@ -1,0 +1,128 @@
+.permits-container {
+    padding: 20px;
+}
+
+.controls {
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.permits-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.permits-table th,
+.permits-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.permits-table th {
+    background-color: #f2f2f2;
+}
+
+.perm.tickets-table th,
+.tickets-table td {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.tickets-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+.tickets-table tr:hover {
+    background-color: #f5f5f5;
+}
+
+.status.active {
+    color: green;
+    font-weight: bold;
+}
+
+/* Action Styles */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #f0f0f0;
+}
+
+.add-btn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    font-weight: bold;
+}
+
+.add-btn:hover {
+    background-color: #218838;
+}
+
+.search-input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 250px;
+}
+
+.actions-cell {
+    white-space: nowrap;
+}
+
+.action-btn {
+    padding: 4px 8px;
+    margin-right: 5px;
+    border: none;
+    background: transparent;
+    font-size: 1.2em;
+}
+
+.action-btn:hover {
+    transform: scale(1.1);
+    background: transparent;
+}
+
+.suspended {
+    color: red;
+    font-weight: bold;
+}
+
+.expiring-section {
+    border: 2px solid #ffa500;
+    padding: 15px;
+    background-color: #fff9e6;
+}
+
+.days-left {
+    color: #cc0000;
+    font-weight: bold;
+}

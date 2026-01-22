@@ -1,55 +1,76 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-    selector: 'app-inspections',
-    standalone: true,
-    imports: [CommonModule],
-    template: `
-    <div class="container">
-      <h2>Inspections Log</h2>
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Ship</th>
-            <th>Inspector</th>
-            <th>Location</th>
-            <th>Status</th>
-            <th>Fine</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let insp of inspections">
-            <td>{{insp.inspectionDate | date:'shortDate'}}</td>
-            <td>{{insp.ship?.name || 'Unknown'}}</td>
-            <td>{{insp.inspectorName}}</td>
-            <td>{{insp.location}}</td>
-            <td [style.color]="insp.isViolating ? 'red' : 'green'">
-              {{insp.isViolating ? 'VIOLATION' : 'OK'}}
-              <div *ngIf="insp.isViolating"><small>{{insp.violationDescription}}</small></div>
-            </td>
-            <td>{{insp.fineAmount ? (insp.fineAmount | currency) : '-'}}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  `,
-    styles: [`
-    .container { padding: 20px; }
-    .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-    .table th, .table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-    .table th { background-color: #f2f2f2; }
-  `]
+  selector: 'app-inspections',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './inspections.component.html',
+  styleUrl: './inspections.component.css'
 })
 export class InspectionsComponent implements OnInit {
-    inspections: any[] = [];
+  inspections: any[] = [];
+  filteredInspections: any[] = [];
+  selectedType: string = 'All';
+  searchTerm: string = '';
+  inspectionTypeMap: { [key: string]: string } = {
+    'Ship': 'Кораб',
+    'Recreational': 'Любителски',
+    'Store': 'Магазин',
+    'Transport': 'Транспорт',
+    'All': 'Всички'
+  };
 
-    constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) { }
 
-    ngOnInit() {
-        // We didn't create a dedicated service for this, so calling http directly for now
-        this.http.get<any[]>('/api/inspections').subscribe(data => this.inspections = data);
+  ngOnInit() {
+    this.loadInspections();
+  }
+
+  loadInspections() {
+    this.http.get<any[]>('/api/inspections').subscribe(data => {
+      this.inspections = data;
+      this.filterInspections();
+    });
+  }
+
+  filterInspections() {
+    let filtered = this.inspections;
+
+    // Filter by type
+    if (this.selectedType !== 'All') {
+      filtered = filtered.filter(i => i.inspectionType === this.selectedType);
     }
+
+    // Filter by search term
+    if (this.searchTerm) {
+      const term = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(i =>
+        i.inspectorName.toLowerCase().includes(term) ||
+        i.location.toLowerCase().includes(term) ||
+        (i.ship?.name && i.ship.name.toLowerCase().includes(term))
+      );
+    }
+
+    this.filteredInspections = filtered;
+  }
+
+  addInspection() {
+    alert('Функционалитетът за създаване на нова инспекция ще бъде наличен скоро!');
+  }
+
+  editInspection(inspection: any) {
+    alert(`Редактиране на инспекция от дата: ${new Date(inspection.inspectionDate).toLocaleDateString()}`);
+  }
+
+  deleteInspection(inspection: any) {
+    if (confirm('Сигурни ли сте, че искате да изтриете този запис за инспекция?')) {
+      alert('Записът беше изтрит успешно (симулация)!');
+      // In a real implementation we would call logic to delete from DB
+      this.inspections = this.inspections.filter(i => i !== inspection);
+      this.filterInspections();
+    }
+  }
 }

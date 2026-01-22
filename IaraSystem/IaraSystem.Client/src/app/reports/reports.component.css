@@ -1,0 +1,96 @@
+.reports-container {
+    padding: 20px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 10px 20px;
+    cursor: pointer;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+button:hover {
+    background: #e2e6ea;
+}
+
+button.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.report-content h3 {
+    margin-bottom: 15px;
+    color: #343a40;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    display: inline-block;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.report-table th,
+.report-table td {
+    border: 1px solid #dee2e6;
+    padding: 12px;
+    text-align: left;
+}
+
+.report-table th {
+    background-color: #e9ecef;
+    font-weight: 600;
+}
+
+.report-table tbody tr:nth-child(odd) {
+    background-color: #f8f9fa;
+}
+
+.urgent {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.expiring-table th {
+    background-color: #fff3cd;
+}
+
+.efficiency-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: white;
+    font-size: 0.85em;
+}
+
+.efficiency-badge.good {
+    background-color: #28a745;
+}
+
+.efficiency-badge.medium {
+    background-color: #ffc107;
+    color: black;
+}
+
+.efficiency-badge.bad {
+    background-color: #dc3545;
+}
+
+.description {
+    color: #6c757d;
+    font-style: italic;
+    margin-bottom: 10px;
+}

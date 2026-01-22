@@ -11,6 +11,9 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddScoped<IaraSystem.Api.Interfaces.IShipService, IaraSystem.Api.Services.ShipService>();
 builder.Services.AddScoped<IaraSystem.Api.Interfaces.IReportService, IaraSystem.Api.Services.ReportService>();
+builder.Services.AddScoped<IaraSystem.Api.Interfaces.IPermitService, IaraSystem.Api.Services.PermitService>();
+builder.Services.AddScoped<IaraSystem.Api.Interfaces.ITicketService, IaraSystem.Api.Services.TicketService>();
+builder.Services.AddScoped<IaraSystem.Api.Interfaces.IFishingTripService, IaraSystem.Api.Services.FishingTripService>();
 
 builder.Services.AddDbContext<IaraContext>(options =>
     options.UseSqlite("Data Source=iara.db"));

@@ -40,12 +40,12 @@ namespace IaraSystem.Api.Services
         public async Task<List<ShipStatistics>> GetShipStatisticsAsync()
         {
             var ships = await _context.Ships
-                .Include(s => s.FishingTrips)
+                .Include(s => s.FishingTrips.Where(t => t.Status == "Completed" && t.EndDate != null))
                 .ThenInclude(t => t.Catches)
                 .ToListAsync();
 
             var stats = ships.Select(s => {
-                var trips = s.FishingTrips;
+                var trips = s.FishingTrips.Where(t => t.EndDate != null).ToList();
                 if (!trips.Any()) 
                 {
                     return new ShipStatistics 
@@ -58,7 +58,7 @@ namespace IaraSystem.Api.Services
                 }
 
                 var tripStats = trips.Select(t => new {
-                    Duration = (t.EndDate - t.StartDate).TotalHours,
+                    Duration = (t.EndDate!.Value - t.StartDate).TotalHours,
                     TotalCatch = t.Catches.Sum(c => c.QuantityKg)
                 }).ToList();
 
@@ -71,7 +71,7 @@ namespace IaraSystem.Api.Services
                     AvgCatchKg = tripStats.Average(t => t.TotalCatch),
                     MinCatchKg = tripStats.Min(t => t.TotalCatch),
                     MaxCatchKg = tripStats.Max(t => t.TotalCatch),
-                    TripCount = tripStats.Count,
+                    TripCount = tripStats.Count(),
                     TotalCatchKg = tripStats.Sum(t => t.TotalCatch)
                 };
             }).OrderByDescending(s => s.TotalCatchKg).ToList();
@@ -95,11 +95,14 @@ namespace IaraSystem.Api.Services
 
             foreach (var ship in ships)
             {
+                var completedTrips = ship.FishingTrips.Where(t => t.EndDate != null).ToList();
+                if (!completedTrips.Any()) continue;
+
                 // Calculate total duration
-                double totalHours = ship.FishingTrips.Sum(t => (t.EndDate - t.StartDate).TotalHours);
+                double totalHours = completedTrips.Sum(t => (t.EndDate!.Value - t.StartDate).TotalHours);
                 double totalFuel = totalHours * ship.FuelConsumption;
                 
-                double totalCatch = ship.FishingTrips.SelectMany(t => t.Catches).Sum(c => c.QuantityKg);
+                double totalCatch = completedTrips.SelectMany(t => t.Catches).Sum(c => c.QuantityKg);
 
                 if (totalCatch > 0)
                 {

@@ -1,0 +1,62 @@
+<div class="inspections-container">
+    <h2>Регистър Инспекции</h2>
+
+    <div class="header-actions">
+        <div class="filters">
+            <label>Филтър по Тип:</label>
+            <select [(ngModel)]="selectedType" (change)="filterInspections()">
+                <option value="All">Всички</option>
+                <option value="Ship">Кораб</option>
+                <option value="Recreational">Любителски</option>
+                <option value="Store">Магазин</option>
+                <option value="Transport">Транспорт</option>
+            </select>
+            <input type="text" placeholder="Търсене инспектор/локация..." [(ngModel)]="searchTerm"
+                (input)="filterInspections()" class="search-input">
+        </div>
+        <button class="add-btn" (click)="addInspection()">+ Нова Инспекция</button>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Тип</th>
+                <th>Обект на Проверка</th>
+                <th>Инспектор</th>
+                <th>Локация</th>
+                <th>Статус</th>
+                <th>Глоба</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let insp of filteredInspections">
+                <td>{{insp.inspectionDate | date:'shortDate'}}</td>
+                <td>
+                    <span class="type-badge" [ngClass]="insp.inspectionType?.toLowerCase()">
+                        {{ inspectionTypeMap[insp.inspectionType] || insp.inspectionType }}
+                    </span>
+                </td>
+                <td>
+                    <ng-container *ngIf="insp.ship">Кораб: {{insp.ship.name}}</ng-container>
+                    <ng-container *ngIf="insp.ticket">Билет #{{insp.ticketId}}</ng-container>
+                </td>
+                <td>{{insp.inspectorName}}</td>
+                <td>{{insp.location}}</td>
+                <td [style.color]="insp.isViolating ? 'red' : 'green'">
+                    <strong>{{insp.isViolating ? 'НАРУШЕНИЕ' : 'ИЗРЯДЕН'}}</strong>
+                    <div *ngIf="insp.isViolating" class="violation-details">
+                        {{insp.violationDescription}}
+                        <div *ngIf="insp.actNumber">Акт №: {{insp.actNumber}}</div>
+                    </div>
+                </td>
+                <td>{{insp.fineAmount ? (insp.fineAmount | currency:'BGN ') : '-'}}</td>
+                <td class="actions-cell">
+                    <button class="action-btn edit" title="Редактирай" (click)="editInspection(insp)">✏️</button>
+                    <button class="action-btn delete" title="Изтрий" (click)="deleteInspection(insp)">🗑️</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
